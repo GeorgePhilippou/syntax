@@ -142,6 +142,19 @@ export function App() {
     if (box.top < 40 || box.bottom > window.innerHeight - 40) sidebar.scrollTop += box.top - window.innerHeight / 2;
   }, [activeSection]);
 
+  // When the page comes back to the top, bring the sidebar back to its top too,
+  // so the languages list isn't left scrolled out of view.
+  useEffect(() => {
+    let wasNearTop = window.scrollY < 40;
+    const onScroll = () => {
+      const nearTop = window.scrollY < 40;
+      if (nearTop && !wasNearTop) document.querySelector<HTMLElement>('.sidebar')?.scrollTo({top: 0});
+      wasNearTop = nearTop;
+    };
+    window.addEventListener('scroll', onScroll, {passive: true});
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const savedCount = new Set([...favourites, ...Object.keys(notes)]).size;
 
   const languageNav = (className: string, list = languages) => (
