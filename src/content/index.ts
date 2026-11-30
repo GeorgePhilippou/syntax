@@ -55,4 +55,11 @@ export const tasks: Task[] = Object.entries(taskSources)
 for (const task of tasks) task.sections.sort((a, b) => (languageById.get(a.language)?.order ?? 99) - (languageById.get(b.language)?.order ?? 99));
 export const taskById = new Map(tasks.map(t => [t.id, t]));
 
+// The tasks a language page shows at the top, in task order. Their anchors
+// share the card namespace: #/python/task-plotting.
+export const taskPrefix = 'task-';
+export function tasksFor(language: string) {
+  return tasks.flatMap(task => task.sections.filter(s => s.language === language).map(section => ({task, section})));
+}
+
 export type {Card, Language, Task};

@@ -8,7 +8,7 @@ A personal, offline syntax cheat sheet for **C, Python, MATLAB, C++, Rust, Bash 
 
 ## Using it
 
-- **Tasks** (the home page): pick what you need to do — Plotting, Arrays, Reading CSV files, Loops, Strings, Git undo — then a language. Each example sits next to a *How it works* breakdown. The language you pick is remembered for the next task; **All** shows every language at once.
+- **My tasks**: each language page starts with the things I do most — plotting, arrays, reading CSV files, loops, strings, Git undo — shown in that language, each example next to a *How it works* breakdown. The cheat sheet follows below.
 - **Languages**: pick one from the left (or press `1`–`8`). Section buttons at the top jump down the page.
 - **Search**: press `/` or `⌘K`. Search covers every language, your notes included. Start with a language name to narrow it: `rust hashmap`, `py slicing`, `git undo`. `Esc` clears the search.
 - **Compare**: the ⇄ button on a card, or **Compare** in the sidebar, lines a concept up across the languages you pick.
@@ -20,7 +20,7 @@ Saved cards, notes and settings live in your browser's local storage. Use **Sett
 
 ## Adding or editing tasks
 
-Each task is one file, `content/tasks/<id>.md`. It has front matter (`title`, `order`, `keywords`, `description`), then one `## <language-id>` section per language:
+Each task is one file, `content/tasks/<id>.md`. It has front matter (`title`, `order`, `keywords`, `description`), then one `## <language-id>` section per language. A section appears under **My tasks** on that language's page:
 
 ````markdown
 ## python

@@ -169,6 +169,7 @@ try {
       const language = byId.get(section.language);
       assert(language, `tasks/${task.id}: unknown language "${section.language}"`);
       assert(byId.has(section.glossary), `tasks/${task.id}/${section.language}: unknown @glossary "${section.glossary}"`);
+      assert(!language.cards.some(c => c.id.startsWith('task-')), `${language.id}: card ids starting "task-" are kept for tasks`);
       for (const ref of section.see) {
         assert(byId.get(ref.language)?.cards.some(c => c.id === ref.card), `tasks/${task.id}/${section.language}: @see ${ref.language}/${ref.card} is not a card`);
       }
