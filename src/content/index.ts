@@ -1,5 +1,6 @@
 import {parseLanguage, type Card, type Language} from './parse.ts';
 import {parseTerms, type Glossary} from './terms.ts';
+import {parseTask, type Task} from './tasks.ts';
 
 // Every content/*.md file becomes a language, bundled at build time.
 const sources = import.meta.glob('../../content/*.md', {query: '?raw', import: 'default', eager: true}) as Record<string, string>;
@@ -45,4 +46,13 @@ export function findCard(language: string, id: string): Card | undefined {
   return languageById.get(language)?.cards.find(c => c.id === id);
 }
 
-export type {Card, Language};
+// Tasks (content/tasks/*.md): one job, shown in each language that does it.
+// Sections follow the sidebar's language order.
+const taskSources = import.meta.glob('../../content/tasks/*.md', {query: '?raw', import: 'default', eager: true}) as Record<string, string>;
+export const tasks: Task[] = Object.entries(taskSources)
+  .map(([path, source]) => parseTask(path.match(/([\w-]+)\.md$/)![1], source))
+  .sort((a, b) => a.order - b.order);
+for (const task of tasks) task.sections.sort((a, b) => (languageById.get(a.language)?.order ?? 99) - (languageById.get(b.language)?.order ?? 99));
+export const taskById = new Map(tasks.map(t => [t.id, t]));
+
+export type {Card, Language, Task};

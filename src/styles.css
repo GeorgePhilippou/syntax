@@ -644,6 +644,111 @@ h1 { font-size: 2.6rem; font-weight: 600; letter-spacing: -0.02em; }
 .font-sample.font-dyslexic { font-family: "OpenDyslexic", sans-serif; font-size: 0.78rem; }
 .font-hint { margin-top: 8px !important; }
 
+/* ---------- Tasks ---------- */
+
+.side-label a:hover { color: var(--ink); }
+.side-tasks { display: flex; flex-direction: column; gap: 1px; margin-bottom: 22px; }
+.side-tasks a {
+  padding: 5px 10px 5px 14px;
+  font-size: 0.9rem; font-weight: 500; color: var(--ink);
+  border-radius: 6px;
+}
+.side-tasks a:hover { background: color-mix(in oklab, var(--surface) 55%, transparent); }
+.side-tasks a[aria-current="page"] { background: var(--surface); font-weight: 650; }
+
+.task-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.task-tabs a {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 12px;
+  font-size: 0.86rem; font-weight: 550; color: var(--ink);
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  box-shadow: 0 1px 2px #0000001a;
+}
+.task-tabs a[style]::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--lang); }
+.task-tabs a:hover { background: var(--hover); }
+.task-tabs a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+
+.task-section {
+  margin-top: 28px; padding: 16px 18px 18px;
+  max-width: 1180px;
+  background: var(--surface);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px #0000001f, 0 8px 20px -10px #0000004d;
+}
+.task-language {
+  display: flex; align-items: center; gap: 9px;
+  margin: 0 0 8px;
+  font-family: var(--display); font-size: 1.25rem; font-weight: 600;
+}
+.task-language::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--lang); }
+.task-intro { color: var(--muted); font-size: 0.93em; }
+.task-intro p { margin: 0 0 4px; }
+
+.task-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  padding: 14px 0;
+  border-top: 1px solid var(--soft-line);
+}
+.task-step:first-of-type, .task-intro + .task-step { border-top: 0; }
+.task-step.code-only { grid-template-columns: minmax(0, 1fr); }
+.task-step .code { margin-top: 0; }
+.task-explain-label {
+  margin: 0 0 4px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent);
+}
+.task-explain .notes { color: var(--ink); font-size: 0.9em; }
+.task-explain .notes > :first-child { margin-top: 0; }
+.task-explain .notes li { margin-bottom: 4px; }
+
+.task-note {
+  margin: 10px 0 0; padding: 8px 12px;
+  font-size: 0.88rem; line-height: 1.5;
+  background: color-mix(in oklab, var(--lang) 9%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--lang) 22%, var(--line));
+  border-radius: 8px;
+}
+.task-note code, .task-intro code { font-size: 0.92em; padding: 1px 5px; border-radius: 4px; background: var(--code-bg); border: 1px solid var(--soft-line); }
+.task-see { margin: 14px 0 0; font-size: 0.85rem; color: var(--muted); }
+.task-see a { color: var(--accent); font-weight: 550; }
+.task-see a:hover { text-decoration: underline; }
+
+.task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; max-width: 1180px; }
+.task-tile {
+  padding: 16px 18px;
+  background: var(--surface);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px #0000001f, 0 8px 20px -10px #0000004d;
+}
+.task-tile h2 { margin: 0; font-family: var(--display); font-size: 1.25rem; font-weight: 600; }
+.task-tile h2 a:hover { color: var(--accent); }
+.task-tile p { margin: 4px 0 12px; font-size: 0.88rem; color: var(--muted); }
+.task-tile nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.task-tile nav a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 8px;
+  font-size: 0.78rem; font-weight: 550;
+  border: 1px solid var(--line); border-radius: 5px;
+}
+.task-tile nav a::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--lang); }
+.task-tile nav a:hover { background: var(--hover); }
+
+.search-tasks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.search-tasks a {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px;
+  font-size: 0.88rem; font-weight: 600;
+  background: var(--surface); border-radius: 7px;
+  box-shadow: 0 1px 2px #0000001a;
+}
+.search-tasks a span { font-weight: 500; color: var(--faint); font-size: 0.8rem; }
+.search-tasks a:hover { background: var(--hover); }
+
 /* ---------- Narrower screens ---------- */
 
 @media (max-width: 1100px) {
@@ -680,6 +785,8 @@ h1 { font-size: 2.6rem; font-weight: 600; letter-spacing: -0.02em; }
   .row { grid-template-columns: minmax(6em, 34%) minmax(0, 1fr); gap: 12px; }
   .toast { left: 50%; }
 
+  .task-step { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .task-section { padding: 14px 14px 16px; }
   .compare-header { display: none; }
   .compare-row { grid-template-columns: 1fr; gap: 14px; }
   .compare-cell-lang { display: inline-flex; padding: 1px 8px; border-radius: 5px; background: var(--wash); color: var(--accent); }

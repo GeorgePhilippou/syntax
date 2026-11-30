@@ -8,6 +8,7 @@ A personal, offline syntax cheat sheet for **C, Python, MATLAB, C++, Rust, Bash 
 
 ## Using it
 
+- **Tasks** (the home page): pick what you need to do — Plotting, Arrays, Reading CSV files, Loops, Strings, Git undo — then a language. Each example sits next to a *How it works* breakdown. The language you pick is remembered for the next task; **All** shows every language at once.
 - **Languages**: pick one from the left (or press `1`–`8`). Section buttons at the top jump down the page.
 - **Search**: press `/` or `⌘K`. Search covers every language, your notes included. Start with a language name to narrow it: `rust hashmap`, `py slicing`, `git undo`. `Esc` clears the search.
 - **Compare**: the ⇄ button on a card, or **Compare** in the sidebar, lines a concept up across the languages you pick.
@@ -16,6 +17,27 @@ A personal, offline syntax cheat sheet for **C, Python, MATLAB, C++, Rust, Bash 
 - **Settings**: light or dark theme, text size, whether to show explanations, wrapping long code lines, and backup/restore of your saved cards and notes.
 
 Saved cards, notes and settings live in your browser's local storage. Use **Settings → Download backup** now and then, because clearing site data deletes them.
+
+## Adding or editing tasks
+
+Each task is one file, `content/tasks/<id>.md`. It has front matter (`title`, `order`, `keywords`, `description`), then one `## <language-id>` section per language:
+
+````markdown
+## python
+@see matplotlib/line-plot     ← cards linked at the bottom (language/card-id)
+@glossary recipes             ← optional: which hover glossary to use (default: the section's language)
+@check body                   ← optional, as for cards
+
+```python Caption above the code
+fig, ax = plt.subplots()
+```
+
+- `plt.subplots()` makes a figure and one set of axes.   ← text after a block explains it
+
+> **Watch out:** a tip or gotcha for this language.
+````
+
+`npm test` compiles the task examples like card examples, and fails on an unknown language or a broken `@see` link.
 
 ## Adding or editing cards
 
@@ -60,7 +82,7 @@ npm run test:offline # service-worker harness (after a build)
 ### Code layout
 
 - `content/*.md`: the reference content.
-- `src/content/parse.ts`: the Markdown card parser, shared by the app and the tests.
+- `src/content/parse.ts`: the Markdown card parser, shared by the app and the tests. `src/content/tasks.ts` parses `content/tasks/`.
 - `src/App.tsx`: layout, routing, keyboard shortcuts and stored state.
 - `src/components/`: cards, code blocks, language page, search results, compare grid, saved view and settings.
 - `src/lib/`: search, hash routing, highlighting, local storage and offline/service-worker helpers.

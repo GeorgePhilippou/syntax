@@ -1,12 +1,13 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
-import {ArrowLeftRight, Bookmark, Search, SlidersHorizontal, X} from 'lucide-react';
-import {cardKey, languageById, languages, type Card} from './content/index.ts';
+import {ArrowLeftRight, Bookmark, ListChecks, Search, SlidersHorizontal, X} from 'lucide-react';
+import {cardKey, languageById, languages, taskById, tasks, type Card, type Task} from './content/index.ts';
 import {useStored} from './lib/storage.ts';
 import {navigate, routeHref, useRoute} from './lib/route.ts';
 import {search} from './lib/search.ts';
 import {useOffline} from './lib/offline.ts';
 import type {CardActions} from './components/CardView.tsx';
 import {LanguagePage} from './components/LanguagePage.tsx';
+import {TaskPage, TasksIndex} from './components/TaskPage.tsx';
 import {SearchResults} from './components/SearchResults.tsx';
 import {CompareView} from './components/CompareView.tsx';
 import {SavedView} from './components/SavedView.tsx';
@@ -19,6 +20,7 @@ export function App() {
   const [favourites, setFavourites] = useStored<string[]>('syntax.favourites', []);
   const [notes, setNotes] = useStored<Record<string, string>>('syntax.notes', {});
   const [storedPreferences, setPreferences] = useStored<Preferences>('syntax.preferences', defaultPreferences);
+  const [taskLanguage, setTaskLanguage] = useStored('syntax.taskLanguage', '');
   const [compareLanguages, setCompareLanguages] = useStored<string[]>('syntax.compare', ['c', 'python', 'matlab']);
   const [query, setQuery] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -35,6 +37,17 @@ export function App() {
   useEffect(() => {
     if (routeLanguage) setLastLanguage(routeLanguage);
   }, [routeLanguage, setLastLanguage]);
+
+  // A task opens in the language picked last time (or "all"), else the
+  // language you were last reading, else its first language.
+  const task = route.view === 'tasks' && route.task ? taskById.get(route.task) : undefined;
+  const taskSelected = task && pickTaskLanguage(task, route.view === 'tasks' ? route.language : undefined, taskLanguage, languageId);
+  const pickedTaskLanguage = route.view === 'tasks' && task && route.language === taskSelected ? route.language : undefined;
+  useEffect(() => {
+    if (pickedTaskLanguage) setTaskLanguage(pickedTaskLanguage);
+  }, [pickedTaskLanguage, setTaskLanguage]);
+  // The page takes the colour of the language being shown.
+  const tint = languageById.get(taskSelected && taskSelected !== 'all' ? taskSelected : languageId)!;
 
   // On navigation: clear the search, then scroll to the focused card/row or the top.
   useEffect(() => {
@@ -111,6 +124,7 @@ export function App() {
   if (result) content = <SearchResults query={query} result={result} current={languageId} actionsFor={actionsFor} />;
   else if (route.view === 'compare') content = <CompareView selected={compareLanguages} onSelectedChange={setCompareLanguages} focusConcept={route.concept} onStatus={setStatus} />;
   else if (route.view === 'saved') content = <SavedView favourites={favourites} notes={notes} actionsFor={actionsFor} />;
+  else if (route.view === 'tasks') content = task ? <TaskPage task={task} selected={taskSelected!} showNotes={preferences.showNotes} onStatus={setStatus} /> : <TasksIndex />;
   else content = <LanguagePage key={languageId} language={language} focusCard={route.card} actionsFor={actionsFor} />;
 
   // Highlight the section nearest the top in the sidebar contents.
@@ -180,13 +194,26 @@ export function App() {
   const showContents = route.view === 'language' && !result;
 
   return (
-    <div className="app" data-on={language.onPage} style={{'--lang': language.color} as CSSProperties}>
+    <div className="app" data-on={tint.onPage} style={{'--lang': tint.color} as CSSProperties}>
       <button className="skip-link" onClick={() => main.current?.focus()}>Skip to content</button>
 
       <aside className="sidebar">
-        <a className="brand" href={routeHref({view: 'language', language: languageId})}>
+        <a className="brand" href={routeHref({view: 'tasks'})}>
           <span className="brand-mark" aria-hidden="true">{'{ }'}</span> Syntax
         </a>
+        <p className="side-label"><a href={routeHref({view: 'tasks'})}>Tasks</a></p>
+        <nav className="side-tasks" aria-label="Tasks">
+          {tasks.map(t => (
+            <a
+              key={t.id}
+              href={routeHref({view: 'tasks', task: t.id})}
+              aria-current={route.view === 'tasks' && !result && t.id === task?.id ? 'page' : undefined}
+              onClick={() => setQuery('')}
+            >
+              {t.title}
+            </a>
+          ))}
+        </nav>
         <p className="side-label">Languages</p>
         {languageNav('side-languages', languages.filter(l => l.group === 'language'))}
         <p className="side-label">Python libraries</p>
@@ -214,7 +241,7 @@ export function App() {
 
       <div className="workspace">
         <header className="topbar">
-          <a className="brand mobile-only" href={routeHref({view: 'language', language: languageId})}>
+          <a className="brand mobile-only" href={routeHref({view: 'tasks'})}>
             <span className="brand-mark" aria-hidden="true">{'{ }'}</span> Syntax
           </a>
           <label className="search">
@@ -234,6 +261,9 @@ export function App() {
             ) : <kbd>/</kbd>}
           </label>
           <div className="top-links">
+            <a className="top-link" href={routeHref({view: 'tasks'})} onClick={() => setQuery('')} aria-current={route.view === 'tasks' && !task && !result ? 'page' : undefined} title="Tasks">
+              <ListChecks size={16} /><span>Tasks</span>
+            </a>
             <a className="top-link" href={routeHref({view: 'compare'})} onClick={() => setQuery('')} aria-current={route.view === 'compare' && !result ? 'page' : undefined} title="Compare languages">
               <ArrowLeftRight size={16} /><span>Compare</span>
             </a>
@@ -269,4 +299,10 @@ export function App() {
       <div className={`toast${status ? ' visible' : ''}`} role="status" aria-live="polite">{status}</div>
     </div>
   );
+}
+
+function pickTaskLanguage(task: Task, fromRoute: string | undefined, remembered: string, current: string): string {
+  const has = (id: string | undefined) => !!id && (id === 'all' ? task.sections.length > 1 : task.sections.some(s => s.language === id));
+  for (const id of [fromRoute, remembered, current]) if (has(id)) return id!;
+  return task.sections[0].language;
 }

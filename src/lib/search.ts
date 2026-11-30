@@ -1,5 +1,5 @@
 import type {Card} from '../content/parse.ts';
-import {allCards, languages} from '../content/index.ts';
+import {allCards, languages, tasks, type Task} from '../content/index.ts';
 
 type Fields = {title: string; keywords: string; summary: string; body: string};
 const fieldCache = new Map<Card, Fields>();
@@ -29,7 +29,7 @@ for (const [alias, id] of [['py', 'python'], ['js', 'javascript'], ['c++', 'cpp'
   if (languages.some(l => l.id === id)) languageAliases.set(alias, id);
 }
 
-export type SearchResult = {terms: string[]; language?: string; hits: Card[]};
+export type SearchResult = {terms: string[]; language?: string; hits: Card[]; tasks: Task[]};
 
 export function search(query: string, notes: Record<string, string>): SearchResult {
   let terms = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -62,6 +62,12 @@ export function search(query: string, notes: Record<string, string>): SearchResu
     if (score > 0) scored.push({card, score});
   }
   scored.sort((a, b) => b.score - a.score);
-  return {terms, language, hits: scored.map(s => s.card)};
+  // Tasks whose name, keywords or description hold every term ("plot", "git undo").
+  const matchingTasks = tasks.filter(task => {
+    if (language && !task.sections.some(s => s.language === language)) return false;
+    const text = `${task.title} ${task.keywords} ${task.description}`.toLowerCase();
+    return terms.length > 0 && terms.every(t => text.includes(t));
+  });
+  return {terms, language, hits: scored.map(s => s.card), tasks: matchingTasks};
 }
 

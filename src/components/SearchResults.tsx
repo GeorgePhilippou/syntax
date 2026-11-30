@@ -1,5 +1,6 @@
 import {SearchX} from 'lucide-react';
 import {languageById, type Card} from '../content/index.ts';
+import {routeHref} from '../lib/route.ts';
 import type {SearchResult} from '../lib/search.ts';
 import {CardView, type CardActions} from './CardView.tsx';
 
@@ -17,7 +18,17 @@ export function SearchResults({query, result, current, actionsFor}: Props) {
     groups.get(card.language)!.push(card);
   }
 
-  if (!hits.length) {
+  const taskLinks = result.tasks.length > 0 && (
+    <nav className="search-tasks" aria-label="Matching tasks">
+      {result.tasks.map(task => (
+        <a key={task.id} href={routeHref({view: 'tasks', task: task.id, language: result.language})}>
+          {task.title} <span>task{result.language ? ` · ${languageById.get(result.language)!.name}` : ` · ${task.sections.length} languages`}</span>
+        </a>
+      ))}
+    </nav>
+  );
+
+  if (!hits.length && !taskLinks) {
     return (
       <div className="empty">
         <SearchX size={28} />
@@ -43,6 +54,7 @@ export function SearchResults({query, result, current, actionsFor}: Props) {
             ))}
           </nav>
         )}
+        {taskLinks}
       </header>
       {[...groups].map(([id, cards]) => (
         <section key={id} id={`results-${id}`} className="section">
