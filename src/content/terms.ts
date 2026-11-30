@@ -43,18 +43,50 @@ function wrap(term: string, shown: string, terms: Glossary) {
   return `<span class="term" data-term="${escapeAttribute(term)}" data-tip="${escapeAttribute(terms.get(term)!)}">${shown}</span>`;
 }
 
+// Symbols written between spaces in plain text, such as Python's a @ b, which
+// Prism leaves untokenised.
+const symbolPatterns = new WeakMap<Glossary, RegExp | null>();
+function symbolPattern(terms: Glossary): RegExp | null {
+  if (!symbolPatterns.has(terms)) {
+    const symbols = [...terms.keys()].filter(t => !isWord(t) && !/^@[a-z]/.test(t) && !/\s/.test(t)).sort((a, b) => b.length - a.length);
+    symbolPatterns.set(terms, symbols.length ? new RegExp(`(?<=^|\\s)(${symbols.map(s => escapeRegExp(escapeAttribute(s))).join('|')})(?=\\s|$)`, 'g') : null);
+  }
+  return symbolPatterns.get(terms)!;
+}
+
+const quiet = new Set(['string', 'comment', 'char', 'template-string', 'regex']);
+
 // Marks known terms in Prism's HTML output. Text inside strings and comments
 // is left alone; operators are matched only when they are a whole token.
+// A term written "@class" explains a whole Prism token of that class, e.g.
+// "@format-spec" for the .3f in Python's f"{x:.3f}".
 export function annotate(html: string, terms: Glossary | undefined): string {
   if (!terms || terms.size === 0) return html;
   const pattern = wordPattern(terms);
-  const skip: boolean[] = [];
+  const symbols = symbolPattern(terms);
+  const stack: {skip: boolean; wrapped: boolean}[] = [];
   return html.split(/(<[^>]+>)/).map(part => {
-    if (part.startsWith('</')) { skip.pop(); return part; }
-    if (part.startsWith('<')) { skip.push(/\b(string|comment|char|template-string|regex)\b/.test(part)); return part; }
-    if (!part || skip.some(Boolean)) return part;
+    if (part.startsWith('</')) return stack.pop()?.wrapped ? `${part}</span>` : part;
+    if (part.startsWith('<')) {
+      const classes = (part.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+      const classTerm = classes.map(c => `@${c}`).find(c => terms.has(c));
+      stack.push({skip: classes.some(c => quiet.has(c)), wrapped: !!classTerm});
+      return classTerm ? `<span class="term" data-term="${escapeAttribute(describe(classTerm))}" data-tip="${escapeAttribute(terms.get(classTerm)!)}">${part}` : part;
+    }
+    // Only the innermost token decides, so code nested inside a string (a
+    // Python f-string's {x}, Bash's "$(date)") is still explained.
+    if (!part || stack.at(-1)?.skip) return part;
     const plain = unescape(part).trim();
     if (!isWord(plain) && terms.has(plain)) return wrap(plain, part, terms);
-    return pattern ? part.replace(pattern, word => wrap(word, word, terms)) : part;
+    const words = (text: string) => (pattern ? text.replace(pattern, word => wrap(word, word, terms)) : text);
+    if (!symbols) return words(part);
+    // Odd pieces are the symbols matched by the capture group.
+    return part.split(symbols).map((piece, i) => (i % 2 ? wrap(unescape(piece), piece, terms) : words(piece))).join('');
   }).join('');
+}
+
+// The heading shown in the tooltip for a token-class term.
+const classNames: Record<string, string> = {'@string-interpolation': 'f-string', '@format-spec': 'format code'};
+function describe(classTerm: string): string {
+  return classNames[classTerm] ?? classTerm.slice(1).replace(/-/g, ' ');
 }

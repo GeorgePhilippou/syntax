@@ -207,3 +207,18 @@ findpeaks :: Finds local maxima; 'MinPeakProminence' filters small bumps.
 smoothdata :: Smooths data, e.g. with a moving average or Savitzky–Golay.
 butter :: Designs a Butterworth filter (order, normalised cutoff).
 filtfilt :: Applies a filter forwards and backwards: no phase shift.
+
+# Symbols (hover shows these wherever they appear as a token)
+= :: Assigns the value on the right to the name on the left. End the line with ; to stop MATLAB printing the result.
+; :: At the end of a line: don't print the result. Inside [ ]: starts a new row, as in [1 2; 3 4].
+[ :: Builds an array: spaces or commas separate columns, ; starts a new row. [a, b] joins side by side, [a; b] stacks. [] is empty: x(mask) = [] deletes elements. On the left of =, collects several outputs: [m, s] = f(x).
+( :: Calls a function, or indexes an array: x(3), M(2, 3), x(x > 0). MATLAB uses round brackets for both, and counts from 1.
+{ :: Cell array: c = {1, "two"} builds one; c{2} takes out what's in cell 2 (c(2) gives a 1×1 cell instead).
+. :: Field of a struct (s.gain) or column of a table (T.voltage).
++ :: Add. With "double-quoted" strings, joins text and converts numbers: "run" + 1 is "run1".
+- :: Subtract or negate.
+/ :: Divide. For matrices it solves a linear system; use ./ for element-by-element division.
+< :: Less than; on an array gives a true/false array, handy as a mask: x(x < 0).
+> :: Greater than; on an array gives a true/false mask.
+<= :: Less than or equal to.
+>= :: Greater than or equal to.

@@ -120,3 +120,21 @@ make :: Builds a project using its Makefile.
 && :: Runs the next command only if the previous one succeeded.
 || :: Runs the next command only if the previous one failed.
 & :: Runs the command in the background.
+
+# Symbols (hover shows these wherever they appear as a token)
+= :: Assigns a variable. No spaces: name=value. With spaces (name = value) bash runs name as a command.
++= :: Appends to a string, or to an array: rates+=(200).
+[ :: Test brackets: [[ condition ]] is true or false, used with if, && and ||. Spaces inside the brackets are required.
+( :: After = makes an array: rates=(10 50 100). On its own, runs commands in a subshell.
+$( :: Command substitution: runs the command inside and uses its output as text, e.g. today=$(date +%F).
+$(( :: Arithmetic: $((n + 1)). Whole numbers only; 7 / 2 is 3.
+:- :: Default value: ${PORT:-/dev/ttyUSB0} uses the default if PORT is unset or empty.
+! :: In history: !! repeats the last command, !$ is its last argument. In a test, ! means not.
+-f :: In [[ ]]: true if the path exists and is a regular file.
+-d :: In [[ ]]: true if the path exists and is a folder (directory).
+-e :: In [[ ]]: true if the path exists at all.
+Ctrl-C :: Stops the command that is running.
+Ctrl-R :: Searches your command history as you type; Enter runs the match, Ctrl-R again finds older ones.
+Ctrl-A :: Moves the cursor to the start of the line.
+Ctrl-E :: Moves the cursor to the end of the line.
+Ctrl-U :: Deletes from the cursor back to the start of the line.

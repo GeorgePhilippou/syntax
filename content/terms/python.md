@@ -279,3 +279,23 @@ butter :: Designs a Butterworth filter (order, normalised cutoff).
 filtfilt :: Applies a filter forwards and backwards: no phase shift.
 io :: SciPy file input/output, e.g. loadmat for MATLAB files.
 loadmat :: Loads a MATLAB .mat file into a dict of arrays.
+
+# Symbols (hover shows these wherever they appear as a token)
+= :: Assigns: the name on the left now refers to the value on the right. a, b = 1, 2 assigns two names at once.
+[ :: After a name: index or slice. xs[0] is the first item, xs[-1] the last, xs[2:5] items 2, 3, 4, xs[::-1] reversed. On its own: makes a list [1, 2, 3].
+{ :: Makes a dict {"key": value} or a set {1, 2, 3}. Inside an f-string, marks a value to insert: f"{x}".
+( :: Calls a function, groups maths, or makes a tuple (1, 2). A one-item tuple needs a comma: (5,).
+: :: Ends the line before an indented block (if, for, def). Inside [ ] it separates slice parts (xs[2:5]); inside { } a key from its value.
+* :: Multiply. With a list or string, repeats it: [0] * 10 is ten zeros.
++ :: Add numbers; joins strings and lists: "run" + "1" is "run1".
+- :: Subtract or negate. For sets, difference: a - b is the items in a but not in b. In an index, counts from the end: xs[-1].
+< :: Less than. Comparisons chain: 0 < v < 1.2 means both are true.
+> :: Greater than.
+<= :: Less than or equal to.
+>= :: Greater than or equal to.
+| :: Set union (items in either), dict merge (d | other), or bitwise OR of integers.
+& :: Set intersection (items in both), or bitwise AND of integers.
+-= :: Subtract in place: x -= 1 is x = x - 1.
+*= :: Multiply in place: x *= 2 is x = x * 2.
+@string-interpolation :: An f-string: the text is kept as written and each {expression} is replaced by its value. f"{v} V" gives '1.2 V'.
+@format-spec :: How the value is written. .3f: 3 decimal places · .2e: scientific notation · .1%: as a percentage · 03d: whole number padded with zeros · >8: right-aligned in 8 characters · ,: thousands separators.
