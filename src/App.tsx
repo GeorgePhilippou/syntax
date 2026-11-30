@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {ArrowLeftRight, Bookmark, Search, SlidersHorizontal, X} from 'lucide-react';
-import {cardKey, languageById, languages, taskPrefix, tasksFor, type Card} from './content/index.ts';
+import {cardKey, languageById, languages, type Card} from './content/index.ts';
 import {useStored} from './lib/storage.ts';
 import {navigate, routeHref, useRoute} from './lib/route.ts';
 import {search} from './lib/search.ts';
@@ -111,7 +111,7 @@ export function App() {
   if (result) content = <SearchResults query={query} result={result} current={languageId} actionsFor={actionsFor} />;
   else if (route.view === 'compare') content = <CompareView selected={compareLanguages} onSelectedChange={setCompareLanguages} focusConcept={route.concept} onStatus={setStatus} />;
   else if (route.view === 'saved') content = <SavedView favourites={favourites} notes={notes} actionsFor={actionsFor} />;
-  else content = <LanguagePage key={languageId} language={language} focusCard={route.card} actionsFor={actionsFor} showNotes={preferences.showNotes} onStatus={setStatus} />;
+  else content = <LanguagePage key={languageId} language={language} focusCard={route.card} actionsFor={actionsFor} />;
 
   // Highlight the section nearest the top in the sidebar contents.
   const [activeSection, setActiveSection] = useState('');
@@ -194,20 +194,6 @@ export function App() {
         {showContents && (
           <nav className="contents" aria-label={`${language.name} contents`}>
             <p className="side-label">{language.name} contents</p>
-            {tasksFor(language.id).length > 0 && (
-              <div className="contents-group">
-                <p className="contents-category">My tasks</p>
-                {tasksFor(language.id).map(({task}) => (
-                  <a
-                    key={task.id}
-                    href={routeHref({view: 'language', language: language.id, card: taskPrefix + task.id})}
-                    aria-current={activeSection === `card-${language.id}-${taskPrefix}${task.id}` ? 'location' : undefined}
-                  >
-                    {task.title}
-                  </a>
-                ))}
-              </div>
-            )}
             {language.categories.map(category => (
               <div key={category} className="contents-group">
                 <p className="contents-category">{category}</p>

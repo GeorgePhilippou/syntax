@@ -1,20 +1,10 @@
-import {tasksFor, taskPrefix, type Card, type Language} from '../content/index.ts';
+import type {Card, Language} from '../content/index.ts';
 import {CardView, type CardActions} from './CardView.tsx';
-import {TaskBlock} from './TaskBlock.tsx';
 
-type Props = {
-  language: Language;
-  focusCard?: string;
-  actionsFor: (card: Card) => CardActions;
-  showNotes: boolean;
-  onStatus: (message: string) => void;
-};
+type Props = {language: Language; focusCard?: string; actionsFor: (card: Card) => CardActions};
 
-const MY_TASKS = 'My tasks';
-
-export function LanguagePage({language, focusCard, actionsFor, showNotes, onStatus}: Props) {
+export function LanguagePage({language, focusCard, actionsFor}: Props) {
   const sheet = language.layout === 'sheet';
-  const myTasks = tasksFor(language.id);
   const jump = (category: string) =>
     document.getElementById(`section-${category}`)?.scrollIntoView({behavior: 'smooth', block: 'start'});
 
@@ -25,21 +15,11 @@ export function LanguagePage({language, focusCard, actionsFor, showNotes, onStat
         <h1>{language.name}</h1>
         <p className="page-description">{language.description} · {language.cards.length} sections · click any code to copy</p>
         <nav className="jump" aria-label={`${language.name} sections`}>
-          {[...(myTasks.length ? [MY_TASKS] : []), ...language.categories].map(category => (
+          {language.categories.map(category => (
             <button key={category} onClick={() => jump(category)}>{category}</button>
           ))}
         </nav>
       </header>
-      {myTasks.length > 0 && (
-        <section id={`section-${MY_TASKS}`} className="section" aria-label={MY_TASKS}>
-          <h2>{MY_TASKS}</h2>
-          <div className="task-list">
-            {myTasks.map(({task, section}) => (
-              <TaskBlock key={task.id} task={task} section={section} highlighted={focusCard === taskPrefix + task.id} showNotes={showNotes} onStatus={onStatus} />
-            ))}
-          </div>
-        </section>
-      )}
       {language.categories.map(category => (
         <section key={category} id={`section-${category}`} className="section" aria-label={category}>
           <h2>{category}</h2>

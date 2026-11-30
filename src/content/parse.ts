@@ -81,7 +81,7 @@ export function slugify(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-export function parseFrontMatter(lines: string[]): [Record<string, string>, number] {
+function parseFrontMatter(lines: string[]): [Record<string, string>, number] {
   const meta: Record<string, string> = {};
   if (lines[0]?.trim() !== '---') return [meta, 0];
   for (let i = 1; i < lines.length; i++) {

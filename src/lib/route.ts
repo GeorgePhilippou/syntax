@@ -3,7 +3,6 @@ import {useEffect, useState} from 'react';
 // Hash routes, so every view can be bookmarked and the back button works:
 //   #/python             a language
 //   #/python/slicing     a language, scrolled to one card
-//   #/python/task-plotting  a language, scrolled to one of its tasks
 //   #/compare            the compare grid
 //   #/compare/for        the compare grid, scrolled to one concept
 //   #/saved              favourites and notes

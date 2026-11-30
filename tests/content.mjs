@@ -8,7 +8,6 @@ import {cpus, tmpdir} from 'node:os';
 import {basename, join} from 'node:path';
 import {parseLanguage, codeBlocks, rows} from '../src/content/parse.ts';
 import {parseTerms} from '../src/content/terms.ts';
-import {parseTask} from '../src/content/tasks.ts';
 
 const strict = process.env.SYNTAX_STRICT === '1';
 const python = process.env.SYNTAX_PYTHON || 'python3';
@@ -157,47 +156,6 @@ try {
     }
   }
 
-  // Tasks: every section names a real language, every @see a real card, and
-  // every example in a checkable language compiles like the cards do.
-  const byId = new Map(languages.map(l => [l.id, l]));
-  const taskFiles = readdirSync('content/tasks').filter(f => f.endsWith('.md'));
-  const taskList = taskFiles.map(f => parseTask(basename(f, '.md'), readFileSync(join('content/tasks', f), 'utf8')));
-  let taskSections = 0;
-  for (const task of taskList) {
-    for (const section of task.sections) {
-      taskSections++;
-      const language = byId.get(section.language);
-      assert(language, `tasks/${task.id}: unknown language "${section.language}"`);
-      assert(byId.has(section.glossary), `tasks/${task.id}/${section.language}: unknown @glossary "${section.glossary}"`);
-      assert(!language.cards.some(c => c.id.startsWith('task-')), `${language.id}: card ids starting "task-" are kept for tasks`);
-      for (const ref of section.see) {
-        assert(byId.get(ref.language)?.cards.some(c => c.id === ref.card), `tasks/${task.id}/${section.language}: @see ${ref.language}/${ref.card} is not a card`);
-      }
-      const checker = checkers[language.id];
-      if (!checker || section.check === 'skip' || skipped.has(language.name)) continue;
-      section.steps.forEach((step, index) => {
-        if (step.lang !== language.highlight) return;
-        // Like sheet rows: statements are tried inside main(), then at file scope.
-        const modes = section.check === 'auto' && ['c', 'cpp', 'rust'].includes(language.id) ? ['body', 'top'] : [section.check];
-        const sources = modes.map(mode => {
-          const [extension, source] = checker.build(step.code, mode, section.setup);
-          const file = join(temp, `task-${task.id}-${language.id}-${index}-${mode}.${extension}`);
-          writeFileSync(file, source);
-          return file;
-        });
-        tasks.push(async () => {
-          let first;
-          for (const file of sources) {
-            const result = await exec(...checker.run(file));
-            if (result.status === 0) return {label: '', ...result};
-            first ??= result;
-          }
-          return {label: `Task ${task.title} › ${language.name} › ${step.caption}`, ...first};
-        });
-      });
-    }
-  }
-
   // Hover glossaries: must parse, with no duplicate terms.
   let termCount = 0;
   for (const f of readdirSync('content/terms').filter(f => f.endsWith('.md'))) {
@@ -213,8 +171,7 @@ try {
   const shared = new Map();
   for (const language of languages) for (const card of language.cards) shared.set(card.id, (shared.get(card.id) ?? 0) + 1);
   console.log(`Validated ${total} cards in ${languages.length} languages; ${results.length} code blocks compiled or parsed; ` +
-    `${[...shared.values()].filter(n => n > 1).length} concepts are comparable across languages; ${termCount} glossary terms; ` +
-    `${taskList.length} tasks in ${taskSections} language sections.`);
+    `${[...shared.values()].filter(n => n > 1).length} concepts are comparable across languages; ${termCount} glossary terms.`);
   if (skipped.size) console.warn(`Skipped (toolchain missing): ${[...skipped].join(', ')}. Set SYNTAX_STRICT=1 to make this an error.`);
   console.log('Not machine-checked: MATLAB (no runtime) and Git (commands).');
 } finally {
